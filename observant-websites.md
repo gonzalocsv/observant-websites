@@ -148,6 +148,14 @@ The space is already growing acronyms — GEO, AEO, "agent experience." They all
 
 The fear that machine-readable means machine-looking is false — beauty and legibility are different axes, served by different layers, projected from one source. Keep the soul for the person. Give the structure to the machine. Lose nothing.
 
+## Prior art, credited
+
+Naming a thing is not inventing it, and this pattern stands on a lineage worth citing. One URL, many representations, is as old as the web itself: Tim Berners-Lee's [Generic Resources](https://www.w3.org/DesignIssues/Generic.html) (1996), content negotiation in HTTP since 1999 (now [RFC 9110](https://httpwg.org/specs/rfc9110.html)), Luke Wroblewski's [RESS](https://www.lukew.com/ff/entry.asp?1392=) (2011). Even the superposition metaphor was applied to responsive design back in 2017 ([Björn Wilmsmann](https://bjoernkw.com/2017/02/26/design-quantum-superposition/), with the device as the observer) — the agent era just made the collapse binary and gave it economic teeth.
+
+The agent-era synthesis has been assembling in public for two years: Sahar Mor's ["agent-responsive design"](https://www.aitidbits.ai/p/agent-responsive-design) (Nov 2024), Netlify's "agent experience," Cloudflare's [Markdown for Agents](https://blog.cloudflare.com/markdown-for-agents/) and [Agent Readiness score](https://blog.cloudflare.com/agent-readiness/), Vercel's Agent Readability spec, and — closest of all — Bart Waardenburg's ["The Responsive Design Moment for AI Agents"](https://isagentready.com/en/blog/the-responsive-design-moment-for-ai-agents) (Mar 2026), which pairs the `@media`→`Accept` analogy with "same URL, same data, different presentation." The cloaking-vs-negotiation question was litigated in public in early 2026 (John Mueller contra, [MERJ](https://merj.com/blog/the-agent-readable-web-serving-the-right-representation-to-the-right-crawler) and others pro); this essay takes a documented side in that debate, it doesn't open it.
+
+What this essay contributes is the name and the frame: a property of the **site**, in lineage with responsive and accessible, defined observer-symmetrically rather than agent-centrically — one word a team can ask of any page, testable in one line of curl.
+
 ---
 
 *A reference implementation of this essay — served observant itself, with a markdown twin, server-rendered JSON-LD, and the live demos — is at [gonzalocsv.github.io/observant-websites](https://gonzalocsv.github.io/observant-websites/) ([source](https://github.com/gonzalocsv/observant-websites)).*
