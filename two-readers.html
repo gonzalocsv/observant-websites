@@ -358,14 +358,17 @@ function analyzeLive(html, url){
   const words=text?text.split(' ').filter(Boolean).length:0;
   const hasRoot=/<div[^>]+id=["'](root|app|__next|__nuxt|site-content)["']/i.test(html);
   const bad = words<60 && (hasRoot || /enable javascript/i.test(html));
+  const grade = bad?'bad':(words<200?'bad':'good');
   const site={
-    grade: bad?'bad':(words<200?'bad':'good'),
+    grade,
     chrome: url.replace(/^https?:\/\//,''),
     human:{ rich:true, kick:(new URL(url)).hostname.replace('www.','').toUpperCase(), h:(doc.querySelector('h1')||{}).textContent||(doc.title||'This site'), p:text.slice(0,180)||'The rendered experience.', cta:'Open', art:'the rendered page' },
     src: buildSrcFromLive(html, words, bad),
     usefulWords: words, rawLabel: fmt(estTok(html))+' tokens raw',
-    caption: bad
-      ? "To a machine, this page's raw response carries very little readable content — the experience is painted by JavaScript that a simple fetch never runs. <b>Beautiful for people, nearly blind for bots.<\/b>"
+    caption: grade==='bad'
+      ? (bad
+        ? "To a machine, this page's raw response carries very little readable content — the experience is painted by JavaScript that a simple fetch never runs. <b>Beautiful for people, nearly blind for bots.<\/b>"
+        : "The raw response carries only ~"+words+" readable words — thin material for a machine reader. <b>The meaning needs to live in the initial HTML, and there isn't much of it here.<\/b>")
       : "This page keeps real, readable content in the raw response. <b>A machine can read it on the first request<\/b> — the mark of a site that serves both readers."
   };
   return site;
