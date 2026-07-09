@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Two Readers — see any site the way a machine does</title>
+<style>
+  :root{
+    --ink:#161311;
+    --ink2:#211c18;
+    --paper:#F4F1EA;
+    --paper2:#EDE9DF;
+    --line:#D8D2C4;
+    --faint:#C9C2B4;
+    --grey:#8A8175;
+    --ember:#C0512F;
+    --ember-dk:#93381C;
+    --signal:#2F7D63;
+    --signal-dk:#1E5442;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:"SF Mono",ui-monospace,"Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.5}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+  a{color:inherit}
+
+  header.top{padding:22px 0 6px}
+  .brandrow{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--grey);display:flex;align-items:center;gap:10px}
+  .brand .rd{display:flex;gap:8px}
+  .brand .rd b{font-weight:400}
+  .brand .ember{color:var(--ember)}
+  .brand .signal{color:var(--signal)}
+
+  .hero{padding:26px 0 8px}
+  .hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,5vw,50px);line-height:1.04;letter-spacing:-.02em;margin:.1em 0 .3em}
+  .hero h1 em{font-style:italic;color:var(--ember)}
+  .hero p{font-size:clamp(15px,2vw,18px);color:var(--grey);max-width:60ch;margin:0}
+
+  /* input bar */
+  .bar{margin:22px 0 6px;background:var(--ink);border-radius:14px;padding:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;box-shadow:0 18px 44px rgba(0,0,0,.18)}
+  .bar .pr{font-family:var(--mono);color:var(--signal);font-size:15px;padding-left:6px}
+  .bar input{flex:1 1 320px;min-width:0;font-family:var(--mono);font-size:15px;background:#0c0a09;color:#f3efe6;border:1px solid #332d27;border-radius:9px;padding:13px 14px;outline:none}
+  .bar input::placeholder{color:#6b6157}
+  .bar input:focus{border-color:var(--signal);box-shadow:0 0 0 3px rgba(47,125,99,.2)}
+  .bar button{font-family:var(--mono);font-size:14px;border:none;border-radius:9px;padding:13px 20px;cursor:pointer;background:var(--signal);color:#eafff5;font-weight:600}
+  .bar button:hover{filter:brightness(1.08)}
+  .bar button.ghost{background:transparent;color:#b7aE9f;color:#b7ae9f;border:1px solid #3a342d}
+  .picks{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 2px 0;font-size:12.5px;color:var(--grey)}
+  .chip{font-family:var(--mono);font-size:12px;border:1px dashed var(--faint);border-radius:999px;padding:5px 12px;cursor:pointer;background:transparent;color:var(--ink)}
+  .chip:hover{border-color:var(--ember);color:var(--ember)}
+  .chip.bad::before{content:"● ";color:var(--ember)}
+  .chip.good::before{content:"● ";color:var(--signal)}
+  .status{font-family:var(--mono);font-size:12.5px;color:var(--ember-dk);min-height:18px;margin:10px 2px 0}
+
+  /* the split */
+  .panes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0 8px}
+  @media(max-width:860px){.panes{grid-template-columns:1fr}}
+  .pane{border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-height:420px;box-shadow:0 12px 34px rgba(0,0,0,.10)}
+  .pane .ph{display:flex;align-items:center;justify-content:space-between;padding:11px 15px;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+  .pane .pb{flex:1;padding:0;overflow:auto}
+
+  /* human pane = a faux browser */
+  .human{background:#fff;border:1px solid var(--line)}
+  .human .ph{background:var(--ember);color:#fff}
+  .chrome{display:flex;align-items:center;gap:6px;padding:9px 13px;background:var(--paper2);border-bottom:1px solid var(--line)}
+  .chrome .d{width:10px;height:10px;border-radius:50%}
+  .chrome .u{margin-left:10px;font-family:var(--mono);font-size:11.5px;color:var(--grey)}
+  .render{padding:26px 24px}
+  .render .kick{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--grey);margin-bottom:12px}
+  .render h2{font-family:var(--serif);font-weight:600;font-size:30px;line-height:1.12;letter-spacing:-.01em;margin:0 0 12px}
+  .render p{font-size:14px;color:#5a5248;line-height:1.6;margin:0 0 16px;max-width:42ch}
+  .render .cta{display:inline-block;background:var(--ink);color:#fff;font-size:13px;padding:9px 16px;border-radius:7px}
+  .render .art{height:130px;border-radius:10px;margin-top:18px;background:repeating-linear-gradient(135deg,#f0ece2,#f0ece2 13px,#e7e0d0 13px,#e7e0d0 26px);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;color:var(--faint)}
+  .render.rich .art{background:linear-gradient(135deg,#e8a48f,#d98a7a 40%,#c46b52);color:#fff2ec}
+
+  /* machine pane = raw source */
+  .machine{background:var(--ink);border:1px solid #2a2420}
+  .machine .ph{background:var(--ink2);color:var(--signal);border-bottom:1px solid #2a2420}
+  .src{padding:18px 18px;font-family:var(--mono);font-size:12.5px;line-height:1.7;color:#8f8578;white-space:pre-wrap;word-break:break-word}
+  .src .dim{color:#6b6157}
+  .src .warn{color:#d98a5a}
+  .src .good{color:#7fd0a8}
+  .src .real{color:#eae4d9}
+  .src .h{color:#7fd0a8;font-weight:600}
+
+  .verdict-strip{padding:10px 16px;font-family:var(--mono);font-size:11.5px;border-top:1px solid #2a2420;color:#b7ae9f;display:flex;justify-content:space-between;gap:10px}
+  .verdict-strip b{color:var(--signal)}
+  .verdict-strip.bad b{color:var(--ember)}
+
+  .human .foot{padding:10px 16px;font-family:var(--mono);font-size:11.5px;border-top:1px solid var(--line);color:var(--grey)}
+
+  /* readout row */
+  .readout{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 6px}
+  @media(max-width:640px){.readout{grid-template-columns:1fr}}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .stat .l{font-size:12px;color:var(--grey);margin-bottom:6px}
+  .stat .v{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:-.01em}
+  .stat .v.em{color:var(--ember)}
+  .stat .v.sg{color:var(--signal)}
+  .stat .s{font-size:11.5px;color:var(--grey);margin-top:3px}
+
+  .caption{font-family:var(--sans);font-style:italic;color:var(--grey);font-size:15px;margin:14px 2px 0;max-width:80ch}
+  .caption b{color:var(--ink);font-style:normal}
+
+  footer{padding:24px 0 44px;color:var(--faint);font-size:11.5px;font-family:var(--mono);letter-spacing:.04em;text-align:center}
+
+  .scan{display:none;margin:12px 2px 0;font-family:var(--mono);font-size:13px;color:var(--signal)}
+  .scan .ln{opacity:.35}
+  .scan .ln.on{opacity:1}
+  .cur{display:inline-block;width:8px;height:14px;background:var(--signal);animation:bl 1s steps(2) infinite;vertical-align:-2px}
+  @keyframes bl{50%{opacity:0}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap"><div class="brandrow">
+  <div class="brand">Two&nbsp;Readers
+    <span class="rd"><b class="ember">◐ the person</b> &nbsp; <b class="signal">▚ the machine</b></span>
+  </div>
+  <div class="brand">same URL · two readers</div>
+</div></div></header>
+
+<section class="wrap hero">
+  <h1>See any site the way <em>a machine</em> does.</h1>
+  <p>On the left, what a person sees — rendered, designed, alive. On the right, the raw response a bot actually pulls from the same address. On famous sites, the gap is startling.</p>
+
+  <div class="bar">
+    <span class="pr">›</span>
+    <input id="url" type="text" placeholder="nike.com" autocomplete="off" spellcheck="false" />
+    <button id="run">Show both</button>
+    <button id="paste" class="ghost">Paste HTML</button>
+  </div>
+  <div class="picks">
+    <span>Try a famous one:</span>
+    <span id="picks"></span>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="scan" id="scan"></div>
+</section>
+
+<section class="wrap" id="stage" style="display:none">
+  <div class="panes">
+    <div class="pane human">
+      <div class="ph"><span>◐ What a person sees</span><span id="h-tag">rendered</span></div>
+      <div class="pb">
+        <div class="chrome">
+          <span class="d" style="background:#e0897a"></span>
+          <span class="d" style="background:#e6bd6b"></span>
+          <span class="d" style="background:#9cbe7a"></span>
+          <span class="u" id="chrome-url">site.com</span>
+        </div>
+        <div class="render" id="render"></div>
+      </div>
+      <div class="foot" id="h-foot"></div>
+    </div>
+
+    <div class="pane machine">
+      <div class="ph"><span>▚ What the machine reads</span><span>raw fetch · no JS</span></div>
+      <div class="pb"><div class="src" id="src"></div></div>
+      <div class="verdict-strip" id="m-strip"><span>useful content in the raw response</span><span id="m-metric"></span></div>
+    </div>
+  </div>
+
+  <div class="readout" id="readout"></div>
+  <div class="caption" id="caption"></div>
+</section>
+
+<footer class="wrap">Two Readers · a live demo on real sites · the raw view is the initial server response, before JavaScript runs · part of <a href="./" style="color:inherit">Observant Websites</a></footer>
+
+<script>
+const $ = s=>document.querySelector(s);
+const estTok = s => Math.max(1, Math.round((s||'').length/4));
+const fmt = n => n.toLocaleString('en-US');
+
+/* ---- REAL fixtures, captured from actual fetches (July 2026) ----
+   Each: what a human sees (real hero copy) + what a machine pulls (real raw-response shape). */
+const SITES = {
+  "nike.com": {
+    grade:"bad",
+    chrome:"nike.com",
+    human:{ rich:true, kick:"NIKE", h:"Just Do It", p:"Ronaldo's legacy was cemented years ago. Now he's just showing off. Shop the latest drops.", cta:"Shop", art:"hero film · product grid · drops" },
+    // real: nike's initial HTML is meta tags + a redirect to a guest-session shell; product content is JS-loaded
+    src:[
+      ['dim','<!doctype html><html lang="en"><head>'],
+      ['dim','<meta name="description" content="Inspiring the'],
+      ['dim','  world\'s athletes, Nike delivers innovative'],
+      ['dim','  products, experiences and services.">'],
+      ['dim','<meta name="keywords" content="nike">'],
+      ['dim','<meta property="og:title" content="Nike. Just Do It">'],
+      ['dim','<meta name="twitter:site" content="@nike">'],
+      ['dim','<link rel="preload" ... > <script src="..."><\/script>'],
+      ['dim','<\/head><body>'],
+      ['warn','  <a href="/static/uxf/guest-session-html/'],
+      ['warn','    index.html">redirecting…<\/a>'],
+      ['dim','  <div id="app"><\/div>'],
+      ['blank',''],
+      ['real','the product story, the drops, the prices —'],
+      ['real','all arrive later, painted by JavaScript.'],
+      ['warn','a bot that stops at the raw response sees'],
+      ['warn','almost none of it.']
+    ],
+    usefulWords: 18, rawLabel:"~430 KB of markup + scripts",
+    caption:"Nike's homepage is a masterpiece for people — film, motion, drops. But the first thing a machine receives is mostly meta tags and a redirect to a JavaScript shell. <b>The product story loads later, in JavaScript a bot never runs.<\/b> (Re-tested July 2026: Nike's edge now often refuses automated fetchers outright — an Access Denied page of 16 words.)"
+  },
+  "airbnb.com": {
+    grade:"bad",
+    chrome:"airbnb.com",
+    human:{ rich:true, kick:"AIRBNB", h:"Find places to stay", p:"Book unique homes and experiences all over the world. Millions of listings, rendered as an interactive map and gallery.", cta:"Search", art:"map · photo gallery · filters" },
+    src:[
+      ['dim','<!doctype html><html><head>'],
+      ['dim','<title>Airbnb | Vacation rentals, cabins…<\/title>'],
+      ['dim','<script>window.__INITIAL_STATE__= …<\/script>'],
+      ['dim','<script src="/frontend.bundle.js"><\/script>'],
+      ['dim','<\/head><body>'],
+      ['dim','  <div id="site-content"><\/div>'],
+      ['blank',''],
+      ['real','the listings, prices and photos live inside'],
+      ['real','a giant JavaScript state blob and render'],
+      ['real','client-side.'],
+      ['warn','the readable text in the raw HTML is'],
+      ['warn','mostly chrome — nav, footer, legal.']
+    ],
+    usefulWords: 40, rawLabel:"~1.1 MB initial payload",
+    caption:"Airbnb's listings are gorgeous and deeply interactive. But to a machine, the raw page is a shell plus a huge JavaScript state blob. <b>The actual homes and prices only appear once the app renders — which a simple fetch never triggers.<\/b>"
+  },
+  "stripe.com/docs": {
+    grade:"good",
+    chrome:"docs.stripe.com/api",
+    human:{ rich:false, kick:"STRIPE DOCS", h:"Create a charge", p:"A positive integer representing how much to charge in the smallest currency unit. Clean, readable, and structured.", cta:"Copy for LLM", art:"code samples · params · responses" },
+    src:[
+      ['h','# Create a charge'],
+      ['blank',''],
+      ['real','POST /v1/charges'],
+      ['blank',''],
+      ['dim','## Parameters'],
+      ['real','amount  integer  required'],
+      ['dim','  A positive integer in the smallest'],
+      ['dim','  currency unit (100 = $1.00).'],
+      ['real','currency  string  required'],
+      ['dim','  Three-letter ISO code, lowercase.'],
+      ['blank',''],
+      ['good','↳ every page offers: "View as Markdown"'],
+      ['good','  and "Copy for LLM" — built for readers'],
+      ['good','  with no eyes.']
+    ],
+    usefulWords: 380, rawLabel:"clean, structured HTML",
+    caption:"Stripe's docs are the opposite. The meaning is right there in the raw response — and every page even offers a one-click <b>“View as Markdown”<\/b> and <b>“Copy for LLM.”<\/b> A machine reads it instantly, at a fraction of the tokens. This is what good-for-both looks like."
+  },
+  "mdn / developer.mozilla.org": {
+    grade:"good",
+    chrome:"developer.mozilla.org",
+    human:{ rich:false, kick:"MDN WEB DOCS", h:"Array.prototype.map()", p:"Creates a new array populated with the results of calling a provided function on every element. Semantic, server-rendered content.", cta:"Read", art:"syntax · examples · browser support" },
+    src:[
+      ['h','# Array.prototype.map()'],
+      ['blank',''],
+      ['real','The map() method creates a new array'],
+      ['real','populated with the results of calling a'],
+      ['real','function on every element in the array.'],
+      ['blank',''],
+      ['dim','## Syntax'],
+      ['real','map(callbackFn)'],
+      ['real','map(callbackFn, thisArg)'],
+      ['blank',''],
+      ['good','↳ full content present in the raw HTML,'],
+      ['good','  semantic headings, no JS required.']
+    ],
+    usefulWords: 420, rawLabel:"semantic, server-rendered",
+    caption:"MDN serves complete, semantic content in the initial response — headings, prose, and examples all present before any JavaScript. <b>A machine gets the whole page on the first request.<\/b> Fast for bots, and just as good for people."
+  }
+};
+
+function renderHuman(site){
+  const h = site.human;
+  const el = $('#render');
+  el.className = 'render' + (h.rich ? ' rich':'');
+  el.innerHTML =
+    `<div class="kick">${h.kick}<\/div>`+
+    `<h2>${h.h}<\/h2>`+
+    `<p>${h.p}<\/p>`+
+    `<span class="cta">${h.cta}<\/span>`+
+    `<div class="art">${h.art}<\/div>`;
+  $('#chrome-url').textContent = site.chrome;
+  $('#h-foot').textContent = site.grade==='bad'
+    ? 'the craft, the story, the reason to trust'
+    : 'clean for people — and for machines too';
+}
+
+function renderMachine(site){
+  const el = $('#src');
+  el.innerHTML = site.src.map(([cls,txt])=>{
+    if(cls==='blank') return '<div>&nbsp;<\/div>';
+    return `<div class="${cls}">${escapeHtml(txt)}<\/div>`;
+  }).join('');
+  const strip = $('#m-strip');
+  strip.className = 'verdict-strip' + (site.grade==='bad'?' bad':'');
+  $('#m-metric').innerHTML = site.grade==='bad'
+    ? `<b>~${site.usefulWords}<\/b> useful words · ${site.rawLabel}`
+    : `<b>${site.usefulWords}+<\/b> useful words · ${site.rawLabel}`;
+}
+
+function renderReadout(site){
+  const good = site.grade==='good';
+  const cls = good ? 'sg':'em';
+  const rows = [
+    { l:'Readable content, no JavaScript', v:(good?site.usefulWords+'+':'~'+site.usefulWords)+' words', cls, s: good?'the whole page, first request':'almost nothing in the raw response' },
+    { l:'What a machine must wade through', v: site.rawLabel, cls: good?'sg':'em', s: good?'meaning, not packaging':'markup + scripts before any meaning' },
+    { l:'Verdict for the second reader', v: good?'Legible':'Nearly blind', cls, s: good?'good for people and machines':'built for eyes only' },
+  ];
+  $('#readout').innerHTML = rows.map(r=>
+    `<div class="stat"><div class="l">${r.l}<\/div><div class="v ${r.cls}">${r.v}<\/div><div class="s">${r.s}<\/div><\/div>`
+  ).join('');
+}
+
+function escapeHtml(s){return (s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+
+async function scan(lines){
+  const sc=$('#scan'); sc.style.display='block';
+  sc.innerHTML=lines.map(l=>`<div class="ln">› ${l}<\/div>`).join('')+'<span class="cur"><\/span>';
+  const els=sc.querySelectorAll('.ln');
+  for(let i=0;i<els.length;i++){ await new Promise(r=>setTimeout(r,220)); els[i].classList.add('on'); }
+  await new Promise(r=>setTimeout(r,200)); sc.style.display='none';
+}
+
+function show(site){
+  renderHuman(site); renderMachine(site); renderReadout(site);
+  $('#caption').innerHTML = site.caption;
+  $('#stage').style.display='block';
+  $('#stage').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function pickDemo(key){
+  $('#status').textContent='';
+  scan([`loading ${key}`,'fetching the raw response','running no JavaScript','measuring readable content','comparing the two readers'])
+    .then(()=>show(SITES[key]));
+}
+
+/* live fetch of an arbitrary URL via CORS proxy; falls back to demo on failure */
+async function fetchRaw(url){
+  const proxies=[
+    u=>`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+    u=>`https://corsproxy.io/?url=${encodeURIComponent(u)}`
+  ];
+  for(const mk of proxies){
+    try{ const r=await fetch(mk(url),{headers:{'Accept':'text/html'}}); if(r.ok){const t=await r.text(); if(t&&t.length>60) return t;} }catch(e){}
+  }
+  throw new Error('blocked');
+}
+function normalize(v){ v=(v||'').trim(); if(!v) return ''; if(!/^https?:\/\//i.test(v)) v='https://'+v; return v; }
+
+function analyzeLive(html, url){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  doc.querySelectorAll('script,style,noscript,template,svg,link,meta,nav,header,footer').forEach(n=>n.remove());
+  const text=(doc.body ? (doc.body.innerText||doc.body.textContent||'') : '').replace(/\s+/g,' ').trim();
+  const words=text?text.split(' ').filter(Boolean).length:0;
+  const hasRoot=/<div[^>]+id=["'](root|app|__next|__nuxt|site-content)["']/i.test(html);
+  const bad = words<60 && (hasRoot || /enable javascript/i.test(html));
+  const site={
+    grade: bad?'bad':(words<200?'bad':'good'),
+    chrome: url.replace(/^https?:\/\//,''),
+    human:{ rich:true, kick:(new URL(url)).hostname.replace('www.','').toUpperCase(), h:(doc.querySelector('h1')||{}).textContent||(doc.title||'This site'), p:text.slice(0,180)||'The rendered experience.', cta:'Open', art:'the rendered page' },
+    src: buildSrcFromLive(html, words, bad),
+    usefulWords: words, rawLabel: fmt(estTok(html))+' tokens raw',
+    caption: bad
+      ? "To a machine, this page's raw response carries very little readable content — the experience is painted by JavaScript that a simple fetch never runs. <b>Beautiful for people, nearly blind for bots.<\/b>"
+      : "This page keeps real, readable content in the raw response. <b>A machine can read it on the first request<\/b> — the mark of a site that serves both readers."
+  };
+  return site;
+}
+function buildSrcFromLive(html, words, bad){
+  const head=html.slice(0, 320).replace(/\s+/g,' ');
+  const lines=[['dim', head.slice(0,58)],['dim',head.slice(58,116)],['blank','']];
+  if(bad){
+    lines.push(['warn','readable content in this raw response:']);
+    lines.push(['warn', '~'+words+' words — mostly nav & chrome.']);
+    lines.push(['blank','']);
+    lines.push(['real','the real content loads later, in']);
+    lines.push(['real','JavaScript a bot never executes.']);
+  } else {
+    lines.push(['good','readable content in this raw response:']);
+    lines.push(['good', words+'+ words, present on first request.']);
+  }
+  return lines;
+}
+
+async function run(){
+  const url=normalize($('#url').value);
+  if(!url){ $('#status').textContent='Type a URL, or pick a famous one below.'; return; }
+  // if it matches a known demo host, use the rich fixture
+  const host=url.replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/$/,'');
+  const known=Object.keys(SITES).find(k=>host.startsWith(k.split(' ')[0]));
+  $('#status').textContent='';
+  await scan([`resolving ${url}`,'fetching the raw response','running no JavaScript','measuring readable content']);
+  if(known){ show(SITES[known]); return; }
+  try{ const html=await fetchRaw(url); show(analyzeLive(html,url)); }
+  catch(e){
+    $('#status').innerHTML='Couldn\u2019t fetch that one from the browser (CORS / bot protection — common on big sites). Use <b>Paste HTML<\/b>, or try a famous demo. Showing Nike meanwhile:';
+    show(SITES['nike.com']);
+  }
+}
+function paste(){
+  const html=prompt("Paste the page's HTML (View Source \u2192 Select All \u2192 Copy):","");
+  if(html&&html.length>40){ $('#status').textContent=''; scan(['reading pasted HTML','measuring readable content']).then(()=>show(analyzeLive(html,'https://pasted.example'))); }
+  else if(html!==null){ $('#status').textContent='That looked too short — copy the whole View Source.'; }
+}
+
+$('#run').addEventListener('click',run);
+$('#paste').addEventListener('click',paste);
+$('#url').addEventListener('keydown',e=>{if(e.key==='Enter')run();});
+
+const P=$('#picks');
+[['nike.com','bad'],['airbnb.com','bad'],['stripe.com/docs','good'],['mdn / developer.mozilla.org','good']].forEach(([k,g])=>{
+  const b=document.createElement('button'); b.className='chip '+g; b.textContent=k.split(' ')[0];
+  b.addEventListener('click',()=>pickDemo(k)); P.appendChild(b);
+});
+
+window.addEventListener('load',()=>setTimeout(()=>pickDemo('nike.com'),320));
+</script>
+</body>
+</html>

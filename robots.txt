@@ -1,0 +1,22 @@
+# Everyone is welcome here — especially the second reader.
+
+User-agent: *
+Allow: /
+
+# Explicitly welcome, for the avoidance of doubt:
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+Sitemap: https://gonzalocsv.github.io/observant-websites/sitemap.xml

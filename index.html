@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Observant Websites — a web that knows who is reading it</title>
+<meta name="description" content="The next standard after responsive and accessible: a website aware it is being observed, resolving into a rendered experience for a person and clean structure for a machine. One page, one source of truth, two states." />
+<link rel="canonical" href="https://gonzalocsv.github.io/observant-websites/" />
+<link rel="alternate" type="text/markdown" href="observant-websites.md" title="Markdown version of this page" />
+<meta property="og:title" content="Observant Websites — a web that knows who is reading it" />
+<meta property="og:description" content="Responsive adapts to the screen. Accessible adapts to the ability. Observant adapts to the observer — human or machine. One page, one source of truth, two states." />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://gonzalocsv.github.io/observant-websites/" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Observant Websites: A Pattern for the Two-Reader Web",
+      "description": "The next standard after responsive and accessible: a website aware it is being observed, resolving into a rendered experience for a person and clean structure for a machine.",
+      "author": { "@type": "Person", "name": "Gonzalo Carrillo" },
+      "datePublished": "2026-07-09",
+      "url": "https://gonzalocsv.github.io/observant-websites/"
+    },
+    {
+      "@type": "DefinedTerm",
+      "name": "observant (of a website)",
+      "description": "Aware that it is being observed, and able to resolve itself into the right state for whoever is looking: a rendered, expressive experience for a human observer, and clean, structured, machine-readable content for an automated one — both drawn from a single source of truth, at a single URL."
+    }
+  ]
+}
+</script>
+<style>
+  :root{
+    --ink:#161311; --ink2:#211c18;
+    --paper:#F4F1EA; --paper2:#EDE9DF;
+    --line:#D8D2C4; --faint:#C9C2B4; --grey:#8A8175;
+    --ember:#C0512F; --ember-dk:#93381C;
+    --signal:#2F7D63; --signal-dk:#1E5442;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:"SF Mono",ui-monospace,"Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.6}
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px}
+  a{color:var(--ember-dk)}
+  a:hover{color:var(--ember)}
+
+  header.top{padding:22px 0 6px;border-bottom:1px solid var(--line)}
+  .brandrow{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:16px}
+  .brand{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--grey)}
+  .brand b{color:var(--ink);font-weight:600}
+  .toplinks{display:flex;gap:14px;font-family:var(--mono);font-size:12px}
+  .toplinks a{color:var(--grey);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+  .toplinks a:hover{border-color:var(--ember);color:var(--ember)}
+  .toplinks a.md::before{content:"▚ "}
+
+  .hero{padding:52px 0 8px}
+  .hero .kick{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--grey);margin-bottom:16px}
+  .hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(34px,6vw,58px);line-height:1.04;letter-spacing:-.02em;margin:.1em 0 .35em}
+  .hero h1 em{font-style:italic;color:var(--ember)}
+  .hero p.lede{font-size:clamp(16px,2.1vw,19px);color:#5a5248;max-width:62ch;margin:0 0 8px}
+
+  /* definition card with the observer toggle */
+  .defcard{margin:34px 0 10px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 14px 40px rgba(0,0,0,.07)}
+  .defbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:var(--paper2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .defbar .t{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--grey)}
+  .obtoggle{display:none;gap:6px}
+  .obtoggle button{font-family:var(--mono);font-size:12px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;color:var(--grey)}
+  .obtoggle button.on.person{background:var(--ember);border-color:var(--ember);color:#fff}
+  .obtoggle button.on.machine{background:var(--signal);border-color:var(--signal);color:#fff}
+  .defstate{padding:26px 28px}
+  .defstate.person .word{font-family:var(--serif);font-size:34px;font-weight:600;letter-spacing:-.01em}
+  .defstate.person .phon{font-family:var(--mono);font-size:13px;color:var(--grey);margin:2px 0 14px}
+  .defstate.person p{font-size:17px;line-height:1.65;color:#3d372f;margin:0;max-width:62ch}
+  .defstate.person p b{color:var(--ink)}
+  .defstate.machine{display:none;background:var(--ink);color:#9fe9c6;font-family:var(--mono);font-size:13.5px;line-height:1.8;white-space:pre-wrap}
+  .defnote{padding:11px 18px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11.5px;color:var(--grey)}
+  .defnote b{color:var(--signal-dk)}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:34px 0}
+  @media(max-width:680px){.stats{grid-template-columns:1fr}}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .stat .v{font-family:var(--serif);font-size:34px;font-weight:600;letter-spacing:-.01em}
+  .stat .v.em{color:var(--ember)} .stat .v.sg{color:var(--signal-dk)}
+  .stat .l{font-size:13px;color:var(--grey);margin-top:4px;line-height:1.45}
+
+  section.essay{padding:8px 0 0}
+  .essay h2{font-family:var(--serif);font-weight:600;font-size:clamp(24px,3.4vw,32px);letter-spacing:-.01em;margin:52px 0 14px}
+  .essay h3{font-family:var(--serif);font-weight:600;font-size:20px;margin:32px 0 8px}
+  .essay p{font-size:16.5px;color:#3d372f;max-width:68ch;margin:0 0 16px}
+  .essay p b{color:var(--ink)}
+  .essay ul{max-width:68ch;color:#3d372f;font-size:16.5px;padding-left:22px}
+  .essay li{margin-bottom:8px}
+  .kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ember);margin:52px 0 -6px}
+
+  blockquote{margin:26px 0;padding:18px 24px;border-left:3px solid var(--ember);background:#fff;border-radius:0 12px 12px 0;font-family:var(--serif);font-size:18px;line-height:1.6;color:var(--ink);max-width:66ch}
+  blockquote i{color:var(--grey);font-size:14px;font-family:var(--sans);font-style:normal;display:block;margin-top:8px}
+
+  pre{background:var(--ink);color:#eae4d9;border-radius:12px;padding:18px 20px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.7;margin:18px 0}
+  pre .c{color:#8a8175}
+  pre .g{color:#7fd0a8}
+  code.inl{font-family:var(--mono);font-size:.9em;background:var(--paper2);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+
+  table{border-collapse:collapse;width:100%;margin:20px 0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14.5px}
+  th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);background:var(--paper2)}
+  tr:last-child td{border-bottom:none}
+  td.bad{color:var(--ember-dk)} td.good{color:var(--signal-dk)}
+
+  .lineage{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+  @media(max-width:680px){.lineage{grid-template-columns:1fr}}
+  .lin{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .lin.now{border-color:var(--ember);box-shadow:0 10px 30px rgba(192,81,47,.12)}
+  .lin .w{font-family:var(--serif);font-size:22px;font-weight:600}
+  .lin.now .w{color:var(--ember)}
+  .lin .d{font-size:13.5px;color:var(--grey);margin-top:4px}
+
+  .demos{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0}
+  @media(max-width:680px){.demos{grid-template-columns:1fr}}
+  .demo{display:block;text-decoration:none;background:var(--ink);color:#eae4d9;border-radius:14px;padding:22px 24px;transition:transform .12s ease, box-shadow .12s ease}
+  .demo:hover{transform:translateY(-2px);box-shadow:0 18px 44px rgba(0,0,0,.22);color:#fff}
+  .demo .dk{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--signal)}
+  .demo h4{font-family:var(--serif);font-size:22px;font-weight:600;margin:8px 0 6px;color:#fff}
+  .demo p{font-size:13.5px;color:#b7ae9f;margin:0;line-height:1.55}
+  .demo .go{font-family:var(--mono);font-size:12px;color:var(--signal);margin-top:12px;display:inline-block}
+
+  .dogfood{margin:56px 0 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 26px}
+  .dogfood h3{margin-top:0}
+  .dogfood ul{margin:10px 0 0}
+  .dogfood li{font-size:14.5px}
+  .dogfood code{font-family:var(--mono);font-size:.88em}
+
+  footer{padding:44px 0 60px;color:var(--grey);font-size:12.5px;font-family:var(--mono);letter-spacing:.04em}
+  footer a{color:var(--grey)}
+  footer .row{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:22px}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap"><div class="brandrow">
+  <div class="brand"><b>Observant Websites</b> · same URL · two readers</div>
+  <nav class="toplinks">
+    <a class="md" href="observant-websites.md">View as Markdown</a>
+    <a href="https://gist.github.com/gonzalocsv/a0f9baadcb15cbf99dd0b899423366fb">Essay on GitHub</a>
+    <a href="https://github.com/gonzalocsv/observant-websites">Source</a>
+  </nav>
+</div></div></header>
+
+<section class="wrap hero">
+  <div class="kick">The next standard, after responsive and accessible</div>
+  <h1>A web that knows <em>who is reading it.</em></h1>
+  <p class="lede">In 2026 the web gained a second reader — the AI agent — and it became the majority of traffic. It has no eyes and runs none of your JavaScript. This page names the property that answers it, and shows you how to build it.</p>
+
+  <div class="defcard">
+    <div class="defbar">
+      <span class="t">the definition · one page, two states</span>
+      <span class="obtoggle" id="obtoggle">
+        <button class="person on" id="bt-person" type="button">◐ as a person</button>
+        <button class="machine" id="bt-machine" type="button">▚ as a machine</button>
+      </span>
+    </div>
+    <div class="defstate person" id="st-person">
+      <div class="word">observant</div>
+      <div class="phon">/əbˈzɜːvənt/ · adjective · of a website</div>
+      <p>Aware that it is being observed, and able to resolve itself into the right state for whoever is looking: a <b>rendered, expressive experience</b> for a human observer, and <b>clean, structured, machine-readable content</b> for an automated one — both drawn from a single source of truth, at a single URL.</p>
+    </div>
+    <div class="defstate machine" id="st-machine"># observant
+
+/əbˈzɜːvənt/ · adjective · of a website
+
+Aware that it is being observed, and able to resolve itself
+into the right state for whoever is looking:
+
+- a rendered, expressive experience for a human observer
+- clean, structured, machine-readable content for an automated one
+
+Both drawn from a single source of truth, at a single URL.</div>
+    <div class="defnote" id="defnote">this card is the whole idea — <b>same content, two states, resolved by the observer</b></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="v em">57.5%</div><div class="l">of HTTP requests to web pages are now bots — the first machine majority in web history (Cloudflare, June 2026)</div></div>
+    <div class="stat"><div class="v em">0</div><div class="l">JavaScript executed by GPTBot, ClaudeBot &amp; PerplexityBot across 500M+ analyzed fetches (Vercel + MERJ)</div></div>
+    <div class="stat"><div class="v sg">−80%</div><div class="l">token cost when the same page is served as Markdown via content negotiation (Cloudflare benchmark)</div></div>
+  </div>
+</section>
+
+<section class="wrap essay">
+
+  <div class="kicker">I · The why</div>
+  <h2>A second reader arrived, and it can't see the site you built</h2>
+  <p>Sometime around June 2026, bots passed humans as the majority of traffic to web pages — 57.5% of HTTP requests to HTML content, per Cloudflare, about eighteen months ahead of their own CEO's forecast. The driver is not scraping, it's <b>delegation</b>: agents browsing on a person's behalf. A human shopping for a camera visits five sites; their agent visits five thousand.</p>
+  <p>Here is the uncomfortable part: this second reader cannot see most of the web we built. Vercel and MERJ analyzed 500M+ AI crawler fetches and found that GPTBot, ClaudeBot and PerplexityBot execute <b>zero JavaScript</b>. They fetch the raw HTML response and stop. If your site is a client-rendered app — a beautiful <code class="inl">&lt;div id="root"&gt;&lt;/div&gt;</code> that hydrates into an experience — the systems that increasingly mediate discovery and purchase see a blank page.</p>
+  <p>Google renders JavaScript (a decade of Web Rendering Service investment), which is exactly the trap: you rank #1 on Google, Search Console looks healthy, and you are invisible to ChatGPT, Claude and Perplexity simultaneously.</p>
+
+  <div class="kicker">II · The what</div>
+  <h2>Responsive. Accessible. Observant.</h2>
+  <p>The panic response is to strip sites down into fast, tidy, soulless documents — hand people the machine's version of ourselves. That's the real loss, and it's unnecessary. The web already learned to adapt to the screen, then to ability. The next property in that lineage adapts to the <b>observer</b> — who is reading, human or machine.</p>
+
+  <div class="lineage">
+    <div class="lin"><div class="w">responsive</div><div class="d">adapts to the screen — phone to widescreen. Standard since the 2010s.</div></div>
+    <div class="lin"><div class="w">accessible</div><div class="d">adapts to the ability — screen readers, keyboards, perception. Table stakes.</div></div>
+    <div class="lin now"><div class="w">observant</div><div class="d">adapts to the observer — a person gets the experience, a machine gets the structure.</div></div>
+  </div>
+
+  <p>The physics framing is exact, not decorative. In the double-slit experiment, the system holds two states in superposition until the act of observation collapses it into one. An observant page works the same way: it holds a rich human experience and a clean machine document in superposition, from a single source. A browser that executes JavaScript collapses it into the experience; an agent that doesn't collapses the same URL into structure. <b>The observer decides what's real.</b> (This is also why it isn't cloaking — see below.)</p>
+
+  <div class="kicker">III · The how</div>
+  <h2>Three layers, one source of truth</h2>
+  <p><b>Layer 1 — the semantic floor</b> <i>(shared)</i>: the actual content — real words, headings, structured data — exists in the initial HTML response, before any JavaScript runs. Server-side rendering or static generation. Both readers start here. Non-negotiable, because agents don't run your scripts.</p>
+  <p><b>Layer 2 — the negotiated representation</b> <i>(for the machine)</i>: when a client asks for a machine format, the server returns clean Markdown of the <b>same content</b> at the <b>same URL</b>. This is HTTP content negotiation — in the spec since 1999. Cloudflare's benchmark: a blog post drops from 16,180 HTML tokens to 3,150 as Markdown. Cheaper to read means more likely to be retrieved, cited, and transacted with.</p>
+  <p><b>Layer 3 — the experience layer</b> <i>(for the person)</i>: the motion, the 3D, the brand — added by exactly the JavaScript agents decline to run. No user-agent sniffing: the enhancement fires for a browser that executes it and simply never happens for a client that doesn't.</p>
+
+  <h2>Operations</h2>
+
+  <h3>1 · Diagnose (15 minutes)</h3>
+  <p>The gap is invisible in analytics but trivial to test:</p>
+  <pre><span class="c"># What an AI agent actually receives from your page (it will never run the JS):</span>
+curl -sA "GPTBot" https://yoursite.com | head -c 3000
+
+<span class="c"># Is your actual content in that response? Zero is a fire alarm:</span>
+curl -sA "GPTBot" https://yoursite.com/key-page | grep -ci "something you sell"
+
+<span class="c"># Are you accidentally blocking the readers you want?</span>
+curl -s https://yoursite.com/robots.txt | grep -iE "gptbot|claudebot|perplexitybot"
+
+<span class="c"># Does your site negotiate?</span>
+curl -sI -H "Accept: text/markdown" https://yoursite.com | grep -iE "content-type|vary"</pre>
+  <p>Or use the live tools on this site:</p>
+
+  <div class="demos">
+    <a class="demo" href="two-readers.html">
+      <span class="dk">live demo</span>
+      <h4>Two Readers</h4>
+      <p>Any URL, side by side: what a person sees, rendered — and the raw response a machine actually pulls from the same address. On famous sites, the gap is startling.</p>
+      <span class="go">open the demo →</span>
+    </a>
+    <a class="demo" href="audit.html">
+      <span class="dk">live tool</span>
+      <h4>AI-Readiness Audit</h4>
+      <p>Paste a URL, get a score out of 100 on the five weighted checks that determine whether an agent can read you — content without JS, token efficiency, negotiation, schema, crawler access.</p>
+      <span class="go">run an audit →</span>
+    </a>
+  </div>
+
+  <h3>2 · Fix the floor</h3>
+  <ul>
+    <li><b>Already server-rendered</b> (WordPress, Rails, Django, Hugo, plain HTML): you have the floor. Skip to negotiation.</li>
+    <li><b>Next.js / Nuxt / SvelteKit / Remix</b>: verify you're actually using SSR. A <code class="inl">"use client"</code> tree that fetches content on mount is a blank page to agents.</li>
+    <li><b>Astro / Eleventy / plain SSG</b>: zero-JS-by-default is the observant floor for free. This is why docs sites keep winning AI citations.</li>
+    <li><b>Legacy SPA you can't migrate</b>: pre-render as a fallback — and the prerendered content must be identical to the rendered app, or you've built a cloaking liability.</li>
+  </ul>
+  <p>Verify with view-source, not with a plugin's settings page. If the words aren't in <code class="inl">Ctrl+U</code>, they don't exist for the second reader.</p>
+
+  <h3>3 · Add negotiation (three rungs, cheapest first)</h3>
+  <p><b>Rung 1 — static markdown siblings.</b> Build a <code class="inl">.md</code> twin for every page and advertise it. Works on any static host:</p>
+  <pre>&lt;link rel="alternate" type="text/markdown" href="/pricing.md" title="Markdown version"&gt;</pre>
+  <p><b>Rung 2 — true content negotiation.</b> Same URL, <code class="inl">Accept</code> header decides:</p>
+  <pre><span class="c">// Express</span>
+app.get("/*", (req, res, next) =&gt; {
+  res.set("Vary", "Accept"); <span class="c">// ALWAYS — or caches serve markdown to browsers</span>
+  if (req.accepts(["text/html", "text/markdown"]) === "text/markdown") {
+    return res.type("text/markdown").send(renderPageAsMarkdown(req.path));
+  }
+  next();
+});</pre>
+  <p><b>Rung 3 — edge conversion.</b> Cloudflare ships <a href="https://blog.cloudflare.com/markdown-for-agents/">Markdown for Agents</a> as a zone-level toggle — HTML→Markdown at the edge on <code class="inl">Accept: text/markdown</code>, no origin changes. The demand side already exists: coding agents like Claude Code send these headers today. Sentry, Stripe, Vercel and Mintlify already serve markdown to agents by one rung or another.</p>
+
+  <h3>4 · Make the meaning explicit</h3>
+  <p>JSON-LD (Schema.org) lets an agent extract who you are, what you sell, and what it costs without inferring it from prose — <b>server-rendered, in the initial HTML</b>. Schema injected by client-side JavaScript (tag managers, most SEO plugins) is invisible to AI crawlers, exactly like any other client-rendered content. View-source or it didn't happen.</p>
+
+  <h3>5 · Measure the second reader</h3>
+  <ul>
+    <li>Instrument your CDN for agent traffic by user-agent and by format requested.</li>
+    <li>Track AI referrers separately (<code class="inl">chatgpt.com</code>, <code class="inl">perplexity.ai</code>, <code class="inl">gemini.google.com</code>) — small but converting at 14.2% vs 2.8% for standard search clicks in one independent study.</li>
+    <li>Test citation directly: ask the assistants questions your content should answer, monthly, and log whether you're the answer.</li>
+  </ul>
+
+  <div class="kicker">IV · The objections</div>
+  <h2>What this is not</h2>
+
+  <h3>It is not cloaking</h3>
+  <table>
+    <tr><th></th><th>Cloaking</th><th>Observant</th></tr>
+    <tr><td><b>Branches on</b></td><td class="bad">who is asking (user-agent sniffing)</td><td class="good">which format is requested (Accept header)</td></tr>
+    <tr><td><b>Serves</b></td><td class="bad">different substance to bots vs. humans</td><td class="good">same substance, different encoding</td></tr>
+    <tr><td><b>Standing</b></td><td class="bad">prohibited; manual penalties, de-indexing</td><td class="good">standard HTTP since 1999</td></tr>
+    <tr><td><b>Practiced by</b></td><td class="bad">the thing search engines punish</td><td class="good">Cloudflare, Stripe, Sentry, Vercel</td></tr>
+  </table>
+  <p>One page in superposition, honestly collapsed. Every observer receives a faithful projection of the same source. There is no second, hidden reality.</p>
+
+  <h3>It is not llms.txt</h3>
+  <p>An honest pattern has to say what doesn't work. On the current evidence, llms.txt is not consulted by any major answer engine during retrieval: one month of logs across Acquia's fleet found ~5,000 llms.txt requests out of 400M — 0.001%, nearly all from SEO audit tools. It <b>is</b> genuinely used by coding agents and IDE tooling, so ship one if that's your audience — a half-day forward-compatibility bet, not a visibility lever. The real levers are the floor and the negotiation.</p>
+
+  <h3>It is not a bot-traffic strategy</h3>
+  <p>Most bot traffic today is training crawlers that return almost nothing; block or tariff those as you see fit. Observant is about the <b>agentic</b> slice — the one acting for a human with intent, the one beginning to transact. The sites being read cleanly now are the ones agents will transact with when the commerce standards settle.</p>
+
+  <blockquote>
+    Responsive gave us "does it work on mobile?" Accessible gave us "can everyone use it?" This one gives us: <b>"Is your site observant?"</b>
+    <i>Beauty and legibility are different axes, served by different layers, projected from one source. Keep the soul for the person. Give the structure to the machine. Lose nothing.</i>
+  </blockquote>
+
+  <div class="dogfood">
+    <h3>This page practices what it preaches</h3>
+    <ul>
+      <li>Every word above is in the raw HTML — <code>curl</code> this URL and read it. No JavaScript required.</li>
+      <li>A markdown twin is advertised in the head: <a href="observant-websites.md"><code>observant-websites.md</code></a> (<code>&lt;link rel="alternate" type="text/markdown"&gt;</code>).</li>
+      <li>JSON-LD (<code>Article</code> + <code>DefinedTerm</code>) is server-rendered in the source — view-source and see.</li>
+      <li><a href="robots.txt"><code>robots.txt</code></a> explicitly welcomes GPTBot, ClaudeBot and PerplexityBot; <a href="llms.txt"><code>llms.txt</code></a> exists as exactly the cheap bet the essay describes.</li>
+      <li>The only JavaScript on this page is the definition-card toggle above — an enhancement a machine never needs.</li>
+    </ul>
+  </div>
+
+</section>
+
+<footer class="wrap">
+  <div class="row">
+    <span>Observant Websites · July 2026</span>
+    <span><a href="https://gist.github.com/gonzalocsv/a0f9baadcb15cbf99dd0b899423366fb">the essay</a> · <a href="two-readers.html">two readers</a> · <a href="audit.html">audit</a> · <a href="https://github.com/gonzalocsv/observant-websites">source</a></span>
+  </div>
+</footer>
+
+<script>
+/* The experience layer: one toggle. A machine never runs this — and loses nothing by it. */
+(function(){
+  var t = document.getElementById('obtoggle');
+  var bp = document.getElementById('bt-person'), bm = document.getElementById('bt-machine');
+  var sp = document.getElementById('st-person'), sm = document.getElementById('st-machine');
+  var note = document.getElementById('defnote');
+  t.style.display = 'flex';
+  function person(){ sp.style.display='block'; sm.style.display='none';
+    bp.classList.add('on'); bm.classList.remove('on');
+    note.innerHTML = 'this card is the whole idea — <b>same content, two states, resolved by the observer</b>'; }
+  function machine(){ sp.style.display='none'; sm.style.display='block';
+    bm.classList.add('on'); bp.classList.remove('on');
+    note.innerHTML = 'what an agent reads — <b>same words, zero chrome, a fraction of the tokens</b>'; }
+  bp.addEventListener('click', person);
+  bm.addEventListener('click', machine);
+})();
+</script>
+</body>
+</html>

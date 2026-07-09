@@ -1,0 +1,11 @@
+# Observant Websites
+
+> The next standard after responsive and accessible: a website aware it is being observed, resolving into a rendered experience for a person and clean structure for a machine — one page, one source of truth, two states.
+
+An essay, a pattern, and two live tools. Honest caveat, from the essay itself: no major answer engine reads this file during retrieval — it exists for coding agents and IDE tooling, as exactly the cheap forward-compatibility bet the essay recommends.
+
+## Docs
+
+- [The essay (markdown)](https://gonzalocsv.github.io/observant-websites/observant-websites.md): the full pattern — evidence, three-layer architecture, operations with runnable code
+- [Two Readers demo](https://gonzalocsv.github.io/observant-websites/two-readers.html): see any site side by side, as a person and as a machine
+- [AI-Readiness Audit](https://gonzalocsv.github.io/observant-websites/audit.html): score a page on the five weighted checks that determine agent legibility
